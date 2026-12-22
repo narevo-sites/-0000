@@ -1,0 +1,1024 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#070908">
+<title>CICADA 3301 | Forensic Inspector</title>
+
+<style>
+:root {
+    --bg: #070908;
+    --card: #0d120f;
+    --border: #1e3326;
+    --green: #00ff66;
+    --green2: #00bd50;
+    --text: #c4d6ca;
+    --muted: #6b8072;
+    --red: #ff4d4d;
+    --yellow: #e5d66a;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Fira Code", Consolas, monospace;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 1150px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    padding: 30px 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 25px;
+}
+
+.logo {
+    color: var(--green);
+    font-size: clamp(24px, 5vw, 42px);
+    letter-spacing: 4px;
+    font-weight: bold;
+    text-shadow: 0 0 15px #00ff6650;
+}
+
+.subtitle {
+    color: var(--muted);
+    margin-top: 10px;
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+.status {
+    display: inline-block;
+    margin-top: 17px;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    color: var(--green);
+    font-size: 11px;
+}
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 20px;
+    margin-bottom: 18px;
+    min-width: 0;
+}
+
+.card h2 {
+    font-size: 14px;
+    color: var(--green);
+    margin-bottom: 18px;
+    letter-spacing: 1px;
+}
+
+.card h2::before {
+    content: "> ";
+    color: var(--green2);
+}
+
+.upload-area {
+    border: 1px dashed #315b3e;
+    background: #09100b;
+    border-radius: 6px;
+    padding: 35px 15px;
+    text-align: center;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.upload-area:hover,
+.upload-area.dragover {
+    border-color: var(--green);
+    background: #0d1a11;
+}
+
+.upload-icon {
+    font-size: 32px;
+    color: var(--green);
+    margin-bottom: 12px;
+}
+
+.upload-area p {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.8;
+}
+
+input[type="file"] {
+    display: none;
+}
+
+button {
+    background: #0b1d11;
+    color: var(--green);
+    border: 1px solid var(--green2);
+    border-radius: 4px;
+    padding: 11px 15px;
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+button:hover {
+    background: var(--green);
+    color: #000;
+    box-shadow: 0 0 12px #00ff6633;
+}
+
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 18px;
+}
+
+.secondary {
+    border-color: var(--border);
+    color: var(--text);
+    background: #101713;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.info-item {
+    background: #090e0b;
+    border: 1px solid var(--border);
+    padding: 13px;
+    min-width: 0;
+}
+
+.info-item small {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    margin-bottom: 8px;
+}
+
+.info-item strong {
+    color: var(--green);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.alert {
+    padding: 13px;
+    border-left: 3px solid var(--yellow);
+    background: #171609;
+    color: var(--yellow);
+    font-size: 11px;
+    line-height: 1.7;
+    margin-top: 15px;
+    display: none;
+}
+
+.success {
+    color: var(--green);
+}
+
+.danger {
+    color: var(--red);
+}
+
+label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 8px;
+}
+
+input[type="text"],
+input[type="number"] {
+    width: 100%;
+    background: #070b08;
+    border: 1px solid var(--border);
+    color: var(--green);
+    padding: 12px;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+    min-width: 0;
+}
+
+input:focus {
+    border-color: var(--green);
+}
+
+.field {
+    margin-bottom: 15px;
+}
+
+.result {
+    padding: 15px;
+    background: #050906;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
+.result small {
+    display: block;
+    color: var(--muted);
+    margin-bottom: 9px;
+    font-size: 10px;
+}
+
+.result a {
+    color: var(--green);
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.result a:hover {
+    text-decoration: underline;
+}
+
+.output {
+    background: #050906;
+    border: 1px solid var(--border);
+    padding: 12px;
+    border-radius: 4px;
+    height: 250px;
+    overflow: auto;
+    font-size: 11px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: #9cb5a2;
+}
+
+.hex {
+    height: 300px;
+    overflow: auto;
+    background: #050906;
+    border: 1px solid var(--border);
+    padding: 12px;
+    font-size: 10px;
+    line-height: 1.8;
+    white-space: pre;
+    color: #9cb5a2;
+}
+
+.hex .offset {
+    color: var(--green);
+}
+
+.hex .ascii {
+    color: #d4d4d4;
+}
+
+.counter {
+    color: var(--green);
+    font-size: 11px;
+    margin-bottom: 10px;
+}
+
+.empty {
+    color: var(--muted);
+}
+
+footer {
+    text-align: center;
+    padding: 25px 10px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 2;
+    margin-top: 25px;
+}
+
+@media(max-width: 700px) {
+    body {
+        padding: 12px;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        padding: 15px;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .logo {
+        letter-spacing: 2px;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+    <div class="logo">CICADA 3301</div>
+    <div class="subtitle">FORENSIC INSPECTOR // STEGANOGRAPHY LAB</div>
+    <div class="status">● SYSTEM ONLINE | LOCAL ANALYSIS</div>
+</header>
+
+<!-- UPLOAD -->
+<section class="card">
+    <h2>FILE INPUT / ANALYSIS SOURCE</h2>
+
+    <label class="upload-area" id="dropZone" for="fileInput">
+        <div class="upload-icon">⌁</div>
+        <p>
+            DRAG & DROP YOUR FILE HERE<br>
+            OR CLICK TO SELECT<br>
+            <span style="color:var(--green)">
+                JPG / PNG / WEBP / BIN / ANY BINARY
+            </span>
+        </p>
+    </label>
+
+    <input type="file" id="fileInput">
+
+    <div class="buttons">
+        <button id="demoButton">CARGAR MUESTRA 3301 (2012)</button>
+        <button class="secondary" id="clearButton">LIMPIAR ANÁLISIS</button>
+    </div>
+
+    <p id="fileStatus" style="text-align:center;font-size:11px;color:var(--muted);margin-top:15px">
+        Esperando archivo...
+    </p>
+</section>
+
+<!-- DIAGNOSTIC -->
+<section class="card">
+    <h2>01 / FILE DIAGNOSTICS</h2>
+
+    <div class="info-grid">
+        <div class="info-item">
+            <small>FILE NAME</small>
+            <strong id="fileName">---</strong>
+        </div>
+
+        <div class="info-item">
+            <small>FILE SIZE</small>
+            <strong id="fileSize">---</strong>
+        </div>
+
+        <div class="info-item">
+            <small>DETECTED FORMAT</small>
+            <strong id="fileFormat">---</strong>
+        </div>
+
+        <div class="info-item">
+            <small>MAGIC BYTES</small>
+            <strong id="magicBytes">---</strong>
+        </div>
+
+        <div class="info-item">
+            <small>OUTGUESS SIGNATURE</small>
+            <strong id="outguessStatus">---</strong>
+        </div>
+
+        <div class="info-item">
+            <small>3301 / CAESAR REFERENCES</small>
+            <strong id="referenceStatus">---</strong>
+        </div>
+    </div>
+
+    <div class="alert" id="formatAlert"></div>
+</section>
+
+<div class="grid">
+
+<!-- ROT -->
+<section class="card">
+    <h2>02 / CAESAR ASCII DECODER</h2>
+
+    <div class="field">
+        <label>ENCRYPTED TEXT</label>
+        <input
+            type="text"
+            id="cipherText"
+            value="lxxt>33m2mqkyv2gsq3q=w]O2ntk"
+        >
+    </div>
+
+    <div class="field">
+        <label>ASCII SHIFT (ROT-N)</label>
+        <input
+            type="number"
+            id="shift"
+            value="-4"
+            min="-93"
+            max="93"
+        >
+    </div>
+
+    <div class="result">
+        <small>DECODED RESULT</small>
+        <a id="decodedResult"
+           href="http://i.imgur.com/m9sYk.jpg"
+           target="_blank"
+           rel="noopener noreferrer">
+            http://i.imgur.com/m9sYk.jpg
+        </a>
+    </div>
+
+    <p style="font-size:10px;color:var(--muted);margin-top:12px;line-height:1.7">
+        ASCII PRINTABLE RANGE: 33 - 126<br>
+        Characters outside this range remain unchanged.
+    </p>
+</section>
+
+<!-- STRINGS -->
+<section class="card">
+    <h2>03 / STRINGS EXTRACTOR</h2>
+
+    <div class="counter" id="stringsCounter">
+        FOUND: 0 STRINGS
+    </div>
+
+    <div class="output" id="stringsOutput">
+        <span class="empty">Waiting for binary input...</span>
+    </div>
+
+    <p style="font-size:10px;color:var(--muted);margin-top:10px">
+        Minimum length: 5 ASCII printable characters.
+    </p>
+</section>
+
+</div>
+
+<!-- HEX -->
+<section class="card">
+    <h2>04 / HEXADECIMAL DUMP</h2>
+
+    <p style="font-size:11px;color:var(--muted);margin-bottom:12px">
+        FIRST 256 BYTES
+    </p>
+
+    <div class="hex" id="hexFirst">
+        Waiting for binary input...
+    </div>
+
+    <p style="font-size:11px;color:var(--muted);margin:18px 0 12px">
+        LAST 256 BYTES
+    </p>
+
+    <div class="hex" id="hexLast">
+        Waiting for binary input...
+    </div>
+</section>
+
+<footer>
+    CICADA 3301 // FORENSIC INSPECTOR<br>
+    CLIENT-SIDE ANALYSIS ENGINE<br>
+    NO FILE UPLOADS • NO EXTERNAL DEPENDENCIES<br>
+    EDUCATIONAL PROJECT // 2012 REFERENCE
+</footer>
+
+</div>
+
+<script>
+"use strict";
+
+// ==========================================
+// GLOBAL STATE
+// ==========================================
+
+let currentBuffer = null;
+let currentFileName = null;
+
+const $ = id => document.getElementById(id);
+
+const PRINTABLE_MIN = 33;
+const PRINTABLE_MAX = 126;
+const PRINTABLE_RANGE = 94;
+
+// ==========================================
+// FILE INPUT
+// ==========================================
+
+$("fileInput").addEventListener("change", event => {
+    const file = event.target.files[0];
+
+    if (file) {
+        loadFile(file);
+    }
+});
+
+function loadFile(file) {
+    const reader = new FileReader();
+
+    $("fileStatus").textContent = "Reading file...";
+
+    reader.onload = event => {
+        currentBuffer = event.target.result;
+        currentFileName = file.name;
+
+        processFile();
+    };
+
+    reader.onerror = () => {
+        $("fileStatus").textContent = "Error reading file.";
+    };
+
+    reader.readAsArrayBuffer(file);
+}
+
+// ==========================================
+// DRAG AND DROP
+// ==========================================
+
+const dropZone = $("dropZone");
+
+dropZone.addEventListener("dragover", event => {
+    event.preventDefault();
+    dropZone.classList.add("dragover");
+});
+
+dropZone.addEventListener("dragleave", () => {
+    dropZone.classList.remove("dragover");
+});
+
+dropZone.addEventListener("drop", event => {
+    event.preventDefault();
+    dropZone.classList.remove("dragover");
+
+    const file = event.dataTransfer.files[0];
+
+    if (file) {
+        $("fileInput").value = "";
+        loadFile(file);
+    }
+});
+
+// ==========================================
+// DEMO FILE GENERATOR
+// ==========================================
+
+$("demoButton").addEventListener("click", () => {
+
+    const encoder = new TextEncoder();
+
+    const header = new Uint8Array([
+        0xFF, 0xD8,
+        0xFF, 0xE0,
+        0x00, 0x10,
+        0x4A, 0x46, 0x49, 0x46, 0x00
+    ]);
+
+    const demoText = encoder.encode(
+        'OutGuess 0.13b | TIBERIVS CLAVDIVS CAESAR says "lxxt>33m2mqkyv2gsq3q=w]O2ntk" | CICADA 3301'
+    );
+
+    const footer = new Uint8Array([
+        0xFF, 0xD9
+    ]);
+
+    const buffer = new Uint8Array(
+        header.length + demoText.length + footer.length
+    );
+
+    buffer.set(header, 0);
+    buffer.set(demoText, header.length);
+    buffer.set(footer, header.length + demoText.length);
+
+    currentBuffer = buffer.buffer;
+    currentFileName = "cicada3301_demo_simulated.jpg";
+
+    $("fileStatus").textContent =
+        "DEMO LOADED // SIMULATED JPEG BINARY";
+
+    processFile();
+});
+
+// ==========================================
+// MAIN PROCESSOR
+// ==========================================
+
+function processFile() {
+
+    if (!currentBuffer) return;
+
+    const bytes = new Uint8Array(currentBuffer);
+
+    updateDiagnostics(bytes);
+    extractStrings(bytes);
+    generateHexDump(bytes);
+
+    $("fileStatus").textContent =
+        "ANALYSIS COMPLETE // " + bytes.length + " BYTES";
+}
+
+// ==========================================
+// FILE DIAGNOSTICS
+// ==========================================
+
+function detectFormat(bytes) {
+
+    if (
+        bytes.length >= 3 &&
+        bytes[0] === 0xFF &&
+        bytes[1] === 0xD8 &&
+        bytes[2] === 0xFF
+    ) {
+        return "JPEG IMAGE";
+    }
+
+    if (
+        bytes.length >= 8 &&
+        bytes[0] === 0x89 &&
+        bytes[1] === 0x50 &&
+        bytes[2] === 0x4E &&
+        bytes[3] === 0x47 &&
+        bytes[4] === 0x0D &&
+        bytes[5] === 0x0A &&
+        bytes[6] === 0x1A &&
+        bytes[7] === 0x0A
+    ) {
+        return "PNG IMAGE";
+    }
+
+    if (
+        bytes.length >= 12 &&
+        String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" &&
+        String.fromCharCode(...bytes.slice(8, 12)) === "WEBP"
+    ) {
+        return "WEBP IMAGE";
+    }
+
+    if (
+        bytes.length >= 6 &&
+        String.fromCharCode(...bytes.slice(0, 6)) === "GIF89a"
+    ) {
+        return "GIF IMAGE";
+    }
+
+    if (
+        bytes.length >= 6 &&
+        String.fromCharCode(...bytes.slice(0, 6)) === "GIF87a"
+    ) {
+        return "GIF IMAGE";
+    }
+
+    if (
+        bytes.length >= 4 &&
+        bytes[0] === 0x25 &&
+        bytes[1] === 0x50 &&
+        bytes[2] === 0x44 &&
+        bytes[3] === 0x46
+    ) {
+        return "PDF DOCUMENT";
+    }
+
+    if (
+        bytes.length >= 4 &&
+        bytes[0] === 0x50 &&
+        bytes[1] === 0x4B &&
+        bytes[2] === 0x03 &&
+        bytes[3] === 0x04
+    ) {
+        return "ZIP ARCHIVE";
+    }
+
+    if (
+        bytes.length >= 4 &&
+        bytes[0] === 0x7F &&
+        bytes[1] === 0x45 &&
+        bytes[2] === 0x4C &&
+        bytes[3] === 0x46
+    ) {
+        return "ELF EXECUTABLE";
+    }
+
+    return "UNKNOWN / BINARY";
+}
+
+function updateDiagnostics(bytes) {
+
+    const format = detectFormat(bytes);
+
+    const magic = Array.from(
+        bytes.slice(0, 8)
+    ).map(byte =>
+        byte.toString(16).padStart(2, "0").toUpperCase()
+    ).join(" ");
+
+    // Latin-1 preserves byte values for string scanning.
+    const raw = new TextDecoder("windows-1252").decode(bytes);
+
+    $("fileName").textContent = currentFileName;
+    $("fileSize").textContent =
+        bytes.length.toLocaleString("en-US") + " bytes";
+
+    $("fileFormat").textContent = format;
+    $("magicBytes").textContent = magic || "EMPTY";
+
+    const hasOutguess = /outguess/i.test(raw);
+
+    const hasReferences =
+        /3301|CAESAR|TIBERIVS/i.test(raw);
+
+    $("outguessStatus").textContent =
+        hasOutguess ? "DETECTED" : "NOT FOUND";
+
+    $("outguessStatus").className =
+        hasOutguess ? "success" : "danger";
+
+    $("referenceStatus").textContent =
+        hasReferences ? "DETECTED" : "NOT FOUND";
+
+    $("referenceStatus").className =
+        hasReferences ? "success" : "danger";
+
+    // Format warnings
+
+    const alert = $("formatAlert");
+
+    if (format === "PNG IMAGE" || format === "WEBP IMAGE") {
+
+        alert.style.display = "block";
+
+        alert.textContent =
+            "EDUCATIONAL NOTICE: OutGuess tradicional trabaja " +
+            "con coeficientes DCT de imágenes JPEG. PNG y WebP " +
+            "no utilizan el mismo mecanismo. Además, las redes " +
+            "sociales y aplicaciones de mensajería pueden " +
+            "recomprimir las imágenes y eliminar información " +
+            "esteganográfica.";
+
+    } else if (format === "JPEG IMAGE") {
+
+        alert.style.display = "block";
+
+        alert.textContent =
+            "JPEG DETECTED: El formato es compatible con técnicas " +
+            "de esteganografía basadas en coeficientes JPEG. " +
+            "Este inspector realiza análisis estático y no " +
+            "decodifica automáticamente datos OutGuess.";
+
+    } else {
+
+        alert.style.display = "none";
+    }
+}
+
+// ==========================================
+// CAESAR ASCII ROT-N
+// ==========================================
+
+function decodeROT(text, shift) {
+
+    if (!Number.isFinite(shift)) return text;
+
+    const normalizedShift =
+        ((shift % PRINTABLE_RANGE) + PRINTABLE_RANGE)
+        % PRINTABLE_RANGE;
+
+    return Array.from(text).map(character => {
+
+        const code = character.charCodeAt(0);
+
+        if (
+            code < PRINTABLE_MIN ||
+            code > PRINTABLE_MAX
+        ) {
+            return character;
+        }
+
+        const decoded =
+            PRINTABLE_MIN +
+            (
+                code - PRINTABLE_MIN -
+                normalizedShift +
+                PRINTABLE_RANGE
+            ) % PRINTABLE_RANGE;
+
+        return String.fromCharCode(decoded);
+
+    }).join("");
+}
+
+function updateDecoder() {
+
+    const text = $("cipherText").value;
+
+    const shift = Number($("shift").value);
+
+    const decoded = decodeROT(text, shift);
+
+    const result = $("decodedResult");
+
+    result.textContent = decoded;
+
+    // Only expose an HTTP(S) URL as a clickable link.
+    if (/^https?:\/\/[^\s]+$/i.test(decoded)) {
+
+        result.href = decoded;
+        result.style.pointerEvents = "auto";
+
+    } else {
+
+        result.removeAttribute("href");
+        result.style.pointerEvents = "none";
+    }
+}
+
+$("cipherText").addEventListener("input", updateDecoder);
+$("shift").addEventListener("input", updateDecoder);
+
+// ==========================================
+// STRINGS EXTRACTOR
+// ==========================================
+
+function extractStrings(bytes) {
+
+    const strings = [];
+
+    let current = "";
+
+    for (let i = 0; i < bytes.length; i++) {
+
+        const byte = bytes[i];
+
+        if (
+            byte >= PRINTABLE_MIN &&
+            byte <= PRINTABLE_MAX
+        ) {
+
+            current += String.fromCharCode(byte);
+
+        } else {
+
+            if (current.length >= 5) {
+                strings.push(current);
+            }
+
+            current = "";
+        }
+    }
+
+    // Handle a string ending at EOF.
+    if (current.length >= 5) {
+        strings.push(current);
+    }
+
+    $("stringsCounter").textContent =
+        "FOUND: " + strings.length + " STRINGS";
+
+    const output = $("stringsOutput");
+
+    if (strings.length === 0) {
+
+        output.textContent =
+            "No printable strings found.";
+
+        return;
+    }
+
+    // Use textContent to prevent HTML injection
+    // from untrusted binary data.
+    output.textContent = strings.map(
+        (string, index) =>
+            "[" + String(index + 1).padStart(3, "0") + "] " + string
+    ).join("\n");
+}
+
+// ==========================================
+// HEXADECIMAL DUMP
+// ==========================================
+
+function generateHexDump(bytes) {
+
+    const first = bytes.slice(0, 256);
+
+    const last = bytes.slice(
+        Math.max(0, bytes.length - 256)
+    );
+
+    $("hexFirst").textContent =
+        createHexDump(first, 0);
+
+    $("hexLast").textContent =
+        createHexDump(last, Math.max(0, bytes.length - 256));
+}
+
+function createHexDump(bytes, baseOffset) {
+
+    let result = "";
+
+    for (let i = 0; i < bytes.length; i += 16) {
+
+        const row = bytes.slice(i, i + 16);
+
+        const offset = (baseOffset + i)
+            .toString(16)
+            .padStart(8, "0")
+            .toUpperCase();
+
+        const hex = Array.from(row).map(
+            byte => byte.toString(16).padStart(2, "0").toUpperCase()
+        );
+
+        const left = hex.slice(0, 8).join(" ")
+            .padEnd(23, " ");
+
+        const right = hex.slice(8).join(" ");
+
+        const ascii = Array.from(row).map(byte => {
+
+            return (
+                byte >= 32 && byte <= 126
+            )
+                ? String.fromCharCode(byte)
+                : ".";
+
+        }).join("");
+
+        result +=
+            offset + "  " +
+            left + "  " +
+            right.padEnd(23, " ") +
+            "  " + ascii + "\n";
+    }
+
+    return result || "EMPTY FILE";
+}
+
+// ==========================================
+// CLEAR
+// ==========================================
+
+$("clearButton").addEventListener("click", () => {
+
+    currentBuffer = null;
+    currentFileName = null;
+
+    $("fileInput").value = "";
+
+    $("fileName").textContent = "---";
+    $("fileSize").textContent = "---";
+    $("fileFormat").textContent = "---";
+    $("magicBytes").textContent = "---";
+
+    $("outguessStatus").textContent = "---";
+    $("referenceStatus").textContent = "---";
+
+    $("outguessStatus").className = "";
+    $("referenceStatus").className = "";
+
+    $("formatAlert").style.display = "none";
+
+    $("stringsCounter").textContent = "FOUND: 0 STRINGS";
+
+    $("stringsOutput").textContent =
+        "Waiting for binary input...";
+
+    $("hexFirst").textContent =
+        "Waiting for binary input...";
+
+    $("hexLast").textContent =
+        "Waiting for binary input...";
+
+    $("fileStatus").textContent =
+        "Esperando archivo...";
+
+});
+
+// ==========================================
+// INITIALIZATION
+// ==========================================
+
+updateDecoder();
+
+</script>
+</body>
+</html>
